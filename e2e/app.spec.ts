@@ -764,8 +764,9 @@ test.describe('表示中の期間の引き継ぎ', () => {
 
     await page.locator('.app-nav').getByRole('button', { name: '書き出し' }).click();
     const from = page.locator('.export input[type="date"]').first();
-    const value = (await from.inputValue()).slice(0, 7).replace('-', '年') + '月';
-    expect(month?.replace(/\s/g, '')).toContain(value.replace(/^0+/, ''));
+    // 「2027-01-01」→「2027年1月」。月の先頭の 0 を落とす（1〜9月で食い違わないように）。
+    const [year, monthNumber] = (await from.inputValue()).split('-');
+    expect(month?.replace(/\s/g, '')).toContain(`${year}年${Number(monthNumber)}月`);
   });
 
   test('別の月を見てから一覧に切り替えると、その月から並ぶ', async ({ page }) => {
